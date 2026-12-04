@@ -30,13 +30,15 @@ groups:
 
   - name: charter_system
     path: system
+    seed: seed/system.yml
     depends_on: [charter_object]
-    seed_depends_on: []
+    seed_depends_on: [core]
 
   - name: charter_work
     path: work
+    seed: seed/work.yml
     depends_on: [charter_object]
-    seed_depends_on: []
+    seed_depends_on: [core]
 
   - name: charter_information
     path: information

@@ -1,4 +1,4 @@
-comment: Code lists of the charter_identity module and the columns they govern
+comment: Code lists of the charter_identity module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -15,3 +15,8 @@ seeds:
     columns: [constant_id, table_name, column_name]
     rows:
       - [charter_identity_lifecycle_state, identity_lifecycle_transition, lifecycle_state]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [agent_identity, true]
+      - [human_identity, true]

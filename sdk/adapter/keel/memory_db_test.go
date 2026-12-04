@@ -152,6 +152,12 @@ type memoryDB struct {
 	failCommit bool
 	rollbacks  int
 	calls      map[string]int
+	// logged names the tables whose log_changes is set; noChangeLog withholds the change log, failChangeLog fails
+	// its records, and changes holds those recorded.
+	logged        map[string]bool
+	noChangeLog   bool
+	failChangeLog error
+	changes       []*kmodel.TableChangeLog
 }
 
 // newMemoryDB holds the tables of the named modules, every module when none is named, and keel's referenced tables.
@@ -184,6 +190,20 @@ func (db *memoryDB) GetQueryService(_ context.Context, queries map[string]string
 func (db *memoryDB) BeginTx(_ context.Context, queries map[string]string) (port.TxQueryService, error) {
 	state := db.state.clone()
 	return &memoryTx{memoryQueries{db: db, state: &state, sql: queries}}, nil
+}
+
+func (db *memoryDB) GetTableDefinition(name string) *kmodel.TableDefinition {
+	if _, ok := db.tables[name]; !ok {
+		return nil
+	}
+	return &kmodel.TableDefinition{TableName: name, LogChanges: db.logged[name]}
+}
+
+func (db *memoryDB) ChangeLog() port.TableLogger {
+	if db.noChangeLog {
+		return nil
+	}
+	return &memoryChangeLog{db: db}
 }
 
 // count returns the rows of a table, for assertions.

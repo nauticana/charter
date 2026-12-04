@@ -21,11 +21,12 @@ type relationalWriter struct {
 	relationalReader
 	objects map[objKey]storedObject
 	planned map[int64]map[string]int64 // version labels this write assigns: object id, label, version number
+	changes documentChanges
 }
 
-func newRelationalWriter(m *installation, tx port.QueryService, partner int64) *relationalWriter {
+func newRelationalWriter(m *installation, tx port.QueryService, partner int64, changes documentChanges) *relationalWriter {
 	return &relationalWriter{relationalReader: relationalReader{m: m, q: tx, partner: partner},
-		objects: map[objKey]storedObject{}, planned: map[int64]map[string]int64{}}
+		objects: map[objKey]storedObject{}, planned: map[int64]map[string]int64{}, changes: changes}
 }
 
 // plan is what a write does with one document.
@@ -35,6 +36,7 @@ type plan struct {
 	newIdentity bool
 	replay      bool
 	update      bool
+	prior       *loadedDocument // the stored document an update replaces
 }
 
 // write stores documents: evidence only when new, a definition version only once, and anything else in place.
@@ -86,7 +88,34 @@ func (w *relationalWriter) write(ctx context.Context, docs []*docRows, appendOnl
 			return err
 		}
 	}
+	// Records follow every check, so a refused batch leaves none in a change log outside the transaction.
+	for _, p := range plans {
+		if err := w.recordUpdate(ctx, p); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+// recordUpdate hands an in-place update to the change log when its kind table logs changes.
+func (w *relationalWriter) recordUpdate(ctx context.Context, p *plan) error {
+	spec := p.d.spec
+	if !p.update || !w.changes.logs(spec.root.name) {
+		return nil
+	}
+	stored, err := w.loadOne(ctx, spec, p.object)
+	if err != nil {
+		return err
+	}
+	before, err := p.prior.composed(spec)
+	if err != nil {
+		return err
+	}
+	after, err := stored.composed(spec)
+	if err != nil {
+		return err
+	}
+	return w.changes.record(ctx, w.partner, spec.root.name, p.object.key, before, after)
 }
 
 func boolOrder(b bool) int {
@@ -194,7 +223,7 @@ func (w *relationalWriter) plan(ctx context.Context, d *docRows, appendOnly bool
 			}
 		}
 	}
-	p.update = true
+	p.update, p.prior = true, prior
 	return p, nil
 }
 

@@ -1,4 +1,4 @@
-comment: Code lists of the charter_organization module and the columns they govern
+comment: Code lists of the charter_organization module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -24,3 +24,14 @@ seeds:
     rows:
       - [charter_participation, organization_assignment, participation]
       - [charter_relationship_code, organization_relationship, relationship_code]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [enterprise, true]
+      - [organization_assignment, true]
+      - [organization_relationship, true]
+      - [organization_role, true]
+      - [organization_unit, true]
+      - [position, true]
+      - [position_type, true]
+      - [responsibility, true]

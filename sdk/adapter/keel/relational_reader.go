@@ -243,6 +243,12 @@ type loadedDocument struct {
 	exponent   map[string]int64
 }
 
+// composed is the document as its kind exports it.
+func (d *loadedDocument) composed(spec *kindSpec) (map[string]any, error) {
+	c := &composer{ns: d.object.key.NS, rows: d.rows, kindOf: d.kindOf, exponent: d.exponent, agent: d.agent}
+	return c.compose(spec, d.object.key.ID, d.enterprise)
+}
+
 // relationalReader reads documents through a query service: the store's own, or a write transaction's.
 type relationalReader struct {
 	m       *installation

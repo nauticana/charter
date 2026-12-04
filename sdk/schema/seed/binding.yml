@@ -1,4 +1,4 @@
-comment: Code lists of the charter_binding module and the columns they govern
+comment: Code lists of the charter_binding module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -20,3 +20,7 @@ seeds:
       - [charter_conformance_result, system_binding_conformance, result]
       - [charter_delivery_semantics, system_event_binding_version, delivery_semantics]
       - [charter_feature_support, binding_feature_support, support]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [system_binding_conformance, true]

@@ -25,6 +25,7 @@ var (
 	ErrRuntimeActor       = errors.New("an agent acts only as its runtime's identity")
 	ErrDocumentIncomplete = errors.New("stored document rows are incomplete")
 	ErrModuleNotInstalled = errors.New("the schema module is not installed")
+	ErrNoChangeLog        = errors.New("no change log is configured")
 )
 
 // objKey names a referenced object: a document by namespace and identifier, or an object outside the document set by

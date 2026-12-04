@@ -1,4 +1,4 @@
-comment: Code lists of the charter_information module and the columns they govern
+comment: Code lists of the charter_information module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -40,3 +40,8 @@ seeds:
       - [charter_conflict_behavior, information_governance_policy, conflict_behavior]
       - [charter_evidence_category, information_fact_source, evidence_category]
       - [charter_json_property_type, information_property, json_type]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [information_definition, true]
+      - [information_governance_policy, true]

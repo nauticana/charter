@@ -1,5 +1,5 @@
 // Package schema embeds the keel schema modules of Charter's relational model: one directory of YAML table
-// definitions per module dependency.yml lists, and each module's code-list seed in seed/.
+// definitions per module dependency.yml lists, and each module's seed in seed/: its code lists and change-logged tables.
 package schema
 
 import "embed"

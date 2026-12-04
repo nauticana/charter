@@ -1,4 +1,4 @@
-comment: Code lists of the charter_mediation module and the columns they govern
+comment: Code lists of the charter_mediation module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -74,3 +74,7 @@ seeds:
       - [charter_obligation_target, mediation_applied_obligation, target_kind]
       - [charter_obligation_target, mediation_proposed_obligation, target_kind]
       - [charter_permitted_effect, mediation_attribute_trust, permitted_effect]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [mediation_profile, true]

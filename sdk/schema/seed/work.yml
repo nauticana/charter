@@ -1,0 +1,7 @@
+comment: Change-logged tables of the charter_work module
+seeds:
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [work_classification, true]
+      - [work_concept, true]

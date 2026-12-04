@@ -1,4 +1,4 @@
-comment: Code lists of the charter_authority module and the columns they govern
+comment: Code lists of the charter_authority module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -13,3 +13,11 @@ seeds:
     columns: [constant_id, table_name, column_name]
     rows:
       - [charter_validity_mode, authority_approval, validity_mode]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [authority_approval, true]
+      - [authority_grant, true]
+      - [enterprise_agent_runtime, true]
+      - [sod_constraint, true]
+      - [sod_exception, true]

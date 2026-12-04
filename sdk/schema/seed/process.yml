@@ -1,4 +1,4 @@
-comment: Code lists of the charter_process module and the columns they govern
+comment: Code lists of the charter_process module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -64,3 +64,12 @@ seeds:
       - [charter_task_instance_state, process_task_instance, state]
       - [charter_task_participation, process_task_instance, participation]
       - [charter_task_participation, process_task_participation, participation]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [architecture_gap, true]
+      - [architecture_roadmap_item, true]
+      - [architecture_state, true]
+      - [outcome_measure, true]
+      - [process_relationship, true]
+      - [value_stream, true]

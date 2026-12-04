@@ -1,4 +1,4 @@
-comment: Code lists of the charter_conformance module and the columns they govern
+comment: Code lists of the charter_conformance module and the columns they govern, and its change-logged tables
 seeds:
   - table: constant_header
     columns: [id, caption]
@@ -25,3 +25,7 @@ seeds:
       - [charter_rule_result, conformance_claim_result, result]
       - [charter_verification_type, conformance_claim_result, verification_type]
       - [charter_verification_type, conformance_verification_type, verification_type]
+  - table: table_setting
+    columns: [table_name, log_changes]
+    rows:
+      - [conformance_claim, true]

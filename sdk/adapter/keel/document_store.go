@@ -450,7 +450,7 @@ func (s *DocumentStore) decompose(docs []*model.Document) ([]*docRows, error) {
 
 func (s *DocumentStore) write(ctx context.Context, partnerID int64, rows []*docRows, appendOnly bool) error {
 	err := data.InTx(ctx, s.db, s.model.queries, func(tx port.TxQueryService) error {
-		return newRelationalWriter(s.model, tx, partnerID).write(ctx, rows, appendOnly)
+		return newRelationalWriter(s.model, tx, partnerID, documentChanges{db: s.db}).write(ctx, rows, appendOnly)
 	})
 	if err != nil {
 		return fmt.Errorf("charter documents: %w", err)
@@ -656,8 +656,7 @@ func (t tenantStore) documents(ctx context.Context, r *relationalReader, objs []
 	}
 	out := make([]*model.Document, 0, len(loaded))
 	for _, l := range loaded {
-		c := &composer{ns: l.object.key.NS, rows: l.rows, kindOf: l.kindOf, exponent: l.exponent, agent: l.agent}
-		value, err := c.compose(spec, l.object.key.ID, l.enterprise)
+		value, err := l.composed(spec)
 		if err != nil {
 			return nil, err
 		}
