@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	cel.dev/cel-go v0.33.5
-	github.com/nauticana/keel v1.3.27
+	github.com/nauticana/keel v1.3.28
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	go.yaml.in/yaml/v4 v4.0.0
 )
