@@ -10,8 +10,8 @@ import (
 )
 
 // documentChanges records the in-place updates of documents whose kind table has keel's table_setting.log_changes
-// set, one change per document holding it before and after, through the repository's change log. A record is made
-// before the save commits, so a failed record rolls the save back.
+// set, one change per document holding it before and after. A record is made before the save commits, so a failed
+// record rolls the save back; it commits with the save when the transaction is a keel port.TxChangeLog.
 type documentChanges struct {
 	db port.DatabaseRepository
 }
@@ -23,8 +23,11 @@ func (c documentChanges) logs(table string) bool {
 
 // record refuses a logged table without a change log, so no update goes unrecorded. CreatedBy is the session user,
 // 0 for a system caller.
-func (c documentChanges) record(ctx context.Context, partner int64, table string, key objKey, before, after map[string]any) error {
+func (c documentChanges) record(ctx context.Context, tx port.QueryService, partner int64, table string, key objKey, before, after map[string]any) error {
 	logger := c.db.ChangeLog()
+	if bound, ok := tx.(port.TxChangeLog); ok {
+		logger = bound.ChangeLog()
+	}
 	if logger == nil {
 		return fmt.Errorf("%w: %s logs changes", ErrNoChangeLog, table)
 	}

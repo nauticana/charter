@@ -9,6 +9,15 @@
   },
   "migrations": [
     {
+      "version": "1.10.4",
+      "title": "keel v1.3.27, Go 1.27.5, and change records that commit with the save",
+      "tags": [
+        "breaking"
+      ],
+      "summary": "Charter requires Go 1.27.5 and keel v1.3.27, reads YAML with `go.yaml.in/yaml/v4`, and `DocumentStore.Save` writes its change records through the save's transaction when keel binds the change log to it. Specification 1.10.0; keel v1.3.27.",
+      "body_markdown": "## Versions\n\n| Artifact | Version |\n|---|---|\n| Specification (`schema/catalog.json` `specVersion`) | 1.10.0 |\n| Go module `github.com/nauticana/charter` | v1.10.4 |\n| Optional keel adapter (`sdk/adapter/keel`) | keel v1.3.27 |\n\n## Compatibility impact\n\nDocuments, schemas, tables, and seeds are unchanged. `go.mod` declares `go 1.27.5`; consumers need Go 1.27.5 or later.\n\n## Dependencies\n\n| Module | Old | New |\n|---|---|---|\n| `github.com/nauticana/keel` | v1.3.21 | v1.3.27 |\n| `cel.dev/cel-go` | v0.33.4 | v0.33.5 |\n| `go.yaml.in/yaml/v4` | `gopkg.in/yaml.v3` v3.0.1 | v4.0.0 |\n\nYAML documents, manifests, and schema modules are read with `go.yaml.in/yaml/v4`, the maintained successor of `gopkg.in/yaml.v3`; no exported Charter signature names a YAML type.\n\n## Go SDK\n\n- `DocumentStore.Save` records an in-place update through the transaction's own change log when the transaction is a keel `port.TxChangeLog`, as keel's PostgreSQL transaction is, so the record commits with the save and is lost with a failed commit. Another transaction keeps the repository's `ChangeLog()`, whose record outlives a failed commit. `ErrNoChangeLog` covers both.\n- `PermissionGate` needs no change for keel's `authorization_role.requires_second_factor`: `CheckActionPermission` reads the session's second factor from the request context, so such a role's grants apply only to a session that passed one.\n\n## Adoption\n\n1. Install Go 1.27.5 and `go get github.com/nauticana/charter@v1.10.4`; with `sdk/adapter/keel`, keel v1.3.27, adopting keel's own v1.3.22 to v1.3.27 guides.\n"
+    },
+    {
       "version": "1.10.3",
       "title": "Change log for documents updated in place",
       "tags": [

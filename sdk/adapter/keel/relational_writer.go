@@ -115,7 +115,7 @@ func (w *relationalWriter) recordUpdate(ctx context.Context, p *plan) error {
 	if err != nil {
 		return err
 	}
-	return w.changes.record(ctx, w.partner, spec.root.name, p.object.key, before, after)
+	return w.changes.record(ctx, w.q, w.partner, spec.root.name, p.object.key, before, after)
 }
 
 func boolOrder(b bool) int {

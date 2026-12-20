@@ -76,6 +76,32 @@ func TestDocumentStoreRefusesUnrecordedUpdates(t *testing.T) {
 	}
 }
 
+// TestDocumentChangesCommitWithABoundChangeLog checks that a transaction carrying the change log receives the
+// record, so it is published by the save's commit and lost with a failed one.
+func TestDocumentChangesCommitWithABoundChangeLog(t *testing.T) {
+	store, db := newDocumentStore(t)
+	db.logged = map[string]bool{"organization_unit": true}
+	db.boundChangeLog = true
+
+	db.failCommit = true
+	if err := store.Save(context.Background(), partner, edited(t, store, "OU-FINANCE", "name", "Finance and Treasury")); err == nil || len(db.changes) != 0 {
+		t.Fatalf("a failed commit kept %d records: %v", len(db.changes), err)
+	}
+	db.failCommit = false
+	if err := store.Save(context.Background(), partner, edited(t, store, "OU-FINANCE", "name", "Finance and Treasury")); err != nil {
+		t.Fatal(err)
+	}
+	if len(db.changes) != 1 || db.changes[0].NewData["name"] != "Finance and Treasury" {
+		t.Fatalf("changes = %+v", db.changes)
+	}
+
+	db.noChangeLog = true
+	err := store.Save(context.Background(), partner, edited(t, store, "OU-FINANCE", "name", "Treasury"))
+	if !errors.Is(err, ErrNoChangeLog) || len(db.changes) != 1 {
+		t.Fatalf("save without a bound change log = %v, %d records", err, len(db.changes))
+	}
+}
+
 func TestDocumentStoreRecordsNothingOfARefusedBatch(t *testing.T) {
 	store, db := newDocumentStore(t)
 	db.logged = map[string]bool{"organization_unit": true}
